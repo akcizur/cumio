@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: czech ? "Přihlášení" : "Sign in",
     description: czech
-      ? "Přístup k vašemu mediálnímu workspace Czumio."
-      : "Access your Czumio media workspace.",
+      ? "Přístup k vašemu mediálnímu workspace CUMIO."
+      : "Access your CUMIO media workspace.",
   };
 }
 
