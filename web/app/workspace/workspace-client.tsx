@@ -803,20 +803,27 @@ export default function WorkspaceClient({
       <aside className="workspace-sidebar">
         <Link className="wordmark" href="/" aria-label={t("nav.home")}>
           <span className="brand-mark" aria-hidden="true"><span /></span>
-          <span>Czumio</span>
+          <span>CUMIO</span>
         </Link>
         <p className="sidebar-label">{t("workspace.yourSpace")}</p>
         <nav className="workspace-nav" aria-label={t("workspace.sections")}>
-          {sections.map((item) => (
+          {[
+          { section: "Overview" as Section, label: "Catalog", type: undefined as MediaCatalogueType | undefined },
+          { section: "Discover" as Section, label: locale === "cs" ? "Filmy" : "Movies", type: "movie" as const },
+          { section: "Discover" as Section, label: locale === "cs" ? "Seriály" : "Series", type: "series" as const },
+          { section: "Live TV" as Section, label: "TV", type: undefined as MediaCatalogueType | undefined },
+          { section: "My library" as Section, label: locale === "cs" ? "Knihovna" : "Library", type: undefined as MediaCatalogueType | undefined },
+          { section: "Settings" as Section, label: locale === "cs" ? "Nastavení" : "Settings", type: undefined as MediaCatalogueType | undefined },
+        ].map((item) => (
             <button
-              className={section === item ? "nav-pill nav-pill-active" : "nav-pill"}
-              key={item}
-              onClick={() => setSection(item)}
+              className={(item.type ? section === "Discover" && item.type === catalogueType : section === item.section || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "nav-pill nav-pill-active" : "nav-pill"}
+              key={item.label}
+              onClick={() => { if (item.type) setCatalogueType(item.type); setSection(item.section); }}
               type="button"
-              aria-current={section === item ? "page" : undefined}
+              aria-current={(item.type ? section === "Discover" && item.type === catalogueType : section === item.section || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "page" : undefined}
             >
               <span className="nav-indicator" aria-hidden="true" />
-              {t(sectionKeys[item])}
+              {item.label}
             </button>
           ))}
         </nav>
@@ -827,7 +834,7 @@ export default function WorkspaceClient({
           <span className="connection-indicator">
             <i aria-hidden="true" />{t("workspace.importedChannels").replace("{count}", String(totalImportedChannels))}
           </span>
-          <Link className="sidebar-back" href="/">← {locale === "cs" ? "Zpět na Czumio" : "Back to Czumio"}</Link>
+          <Link className="sidebar-back" href="/">← {locale === "cs" ? "Zpět na CUMIO" : "Back to CUMIO"}</Link>
         </div>
       </aside>
 
@@ -872,7 +879,7 @@ export default function WorkspaceClient({
                 </p>
               </div>
               <div className="version-stamp">
-                <span>Czumio</span><strong>1.0.0</strong><small>{t("workspace.platform")}</small>
+                <span>CUMIO</span><strong>1.0.0</strong><small>{t("workspace.platform")}</small>
               </div>
             </section>
 
@@ -891,7 +898,7 @@ export default function WorkspaceClient({
                   <button
                     className="destination-row"
                     key={area.name}
-                    onClick={() => setSection(area.name === "Live TV" ? "Live TV" : "Discover")}
+                    onClick={() => { if (area.name === "Live TV") setSection("Live TV"); else { setCatalogueType(area.name === "Movies" ? "movie" : "series"); setSection("Discover"); } }}
                     type="button"
                   >
                     <span className="destination-index">{String(index + 1).padStart(2, "0")}</span>
@@ -1096,7 +1103,12 @@ export default function WorkspaceClient({
                 <p className="eyebrow">{t("workspace.library")}</p>
                 <h2>{t("workspace.library")}</h2>
               </div>
-              <span className="muted-count">{t("catalogue.shown").replace("{shown}", String(libraryItems.length)).replace("{total}", String(libraryTotal))}</span>
+              <div className="library-heading-actions">
+                <button className="pill-button pill-button-quiet source-action" type="button" onClick={() => setSection("Continue watching")}>
+                  {t("workspace.continueWatching")}
+                </button>
+                <span className="muted-count">{t("catalogue.shown").replace("{shown}", String(libraryItems.length)).replace("{total}", String(libraryTotal))}</span>
+              </div>
             </div>
             {libraryError && <p className="auth-message" role="alert">{libraryError}</p>}
             {libraryLoading ? (
@@ -1164,9 +1176,14 @@ export default function WorkspaceClient({
                 <p className="eyebrow">{t("workspace.continueWatching")}</p>
                 <h2>{t("watchProgress.heading")}</h2>
               </div>
-              <span className="muted-count">
-                {t("catalogue.shown").replace("{shown}", String(continueItems.length)).replace("{total}", String(continueTotal))}
-              </span>
+              <div className="library-heading-actions">
+                <button className="pill-button pill-button-quiet source-action" type="button" onClick={() => setSection("My library")}>
+                  {locale === "cs" ? "Zpět do knihovny" : "Back to library"}
+                </button>
+                <span className="muted-count">
+                  {t("catalogue.shown").replace("{shown}", String(continueItems.length)).replace("{total}", String(continueTotal))}
+                </span>
+              </div>
             </div>
             {continueError && <p className="auth-message" role="alert">{continueError}</p>}
             {continueLoading ? (
@@ -1251,7 +1268,12 @@ export default function WorkspaceClient({
                 <p className="eyebrow">{t("sources.privateConnections")}</p>
                 <h2>{t("sources.yourSources")}</h2>
               </div>
-              <span className="muted-count">{t("sources.saved").replace("{count}", String(sources.length))}</span>
+              <div className="library-heading-actions">
+                <button className="pill-button pill-button-quiet source-action" type="button" onClick={() => setSection("Settings")}>
+                  {locale === "cs" ? "Zpět do nastavení" : "Back to settings"}
+                </button>
+                <span className="muted-count">{t("sources.saved").replace("{count}", String(sources.length))}</span>
+              </div>
             </div>
 
             <p className="source-description">
@@ -1520,6 +1542,15 @@ export default function WorkspaceClient({
             <div className="settings-list">
               <div className="settings-row">
                 <div className="settings-copy">
+                  <h3>{locale === "cs" ? "Správa zdrojů" : "Media sources"}</h3>
+                  <p>{locale === "cs" ? "Připojte a synchronizujte IPTV playlisty a katalogy." : "Connect and sync IPTV playlists and media catalogues."}</p>
+                </div>
+                <button className="pill-button pill-button-light source-action" type="button" onClick={() => setSection("Sources")}>
+                  {locale === "cs" ? "Otevřít zdroje" : "Manage sources"}
+                </button>
+              </div>
+              <div className="settings-row">
+                <div className="settings-copy">
                   <h3>{t("language.label")}</h3>
                   <p>{t("settings.languageDescription")}</p>
                 </div>
@@ -1537,7 +1568,7 @@ export default function WorkspaceClient({
         )}
 
         <footer className="workspace-footer">
-          <span>Czumio · {t("workspace.platform")}</span>
+          <span>CUMIO · {t("workspace.platform")}</span>
           <span>{t("footer.sources").replace("{count}", String(enabledSources))} · {t("footer.channels").replace("{count}", String(totalImportedChannels))}</span>
         </footer>
       </section>

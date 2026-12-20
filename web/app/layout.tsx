@@ -22,13 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = resolveLocale(cookieStore.get("nmctv_locale")?.value, requestHeaders.get("accept-language"));
   return {
     title: {
-      default: locale === "cs" ? "Czumio — Vaše média, všude" : "Czumio — Your media, everywhere",
-      template: "%s — Czumio",
+      default: locale === "cs" ? "CUMIO — Vaše média, všude" : "CUMIO — Your media, everywhere",
+      template: "%s — CUMIO",
     },
     description: locale === "cs"
       ? "Propojená mediální platforma pro objevování obsahu, osobní knihovny a přehrávání."
       : "A connected media platform for discovery, personal libraries and playback.",
-    applicationName: "Czumio",
+    applicationName: "CUMIO",
   };
 }
 
