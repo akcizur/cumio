@@ -808,19 +808,19 @@ export default function WorkspaceClient({
         <p className="sidebar-label">{t("workspace.yourSpace")}</p>
         <nav className="workspace-nav" aria-label={t("workspace.sections")}>
           {[
-          { section: "Overview" as Section, label: "Catalog" },
+          { section: "Overview" as Section, label: "Catalog", type: undefined as MediaCatalogueType | undefined },
           { section: "Discover" as Section, label: locale === "cs" ? "Filmy" : "Movies", type: "movie" as const },
           { section: "Discover" as Section, label: locale === "cs" ? "Seriály" : "Series", type: "series" as const },
-          { section: "Live TV" as Section, label: "TV" },
-          { section: "My library" as Section, label: locale === "cs" ? "Knihovna" : "Library" },
-          { section: "Settings" as Section, label: locale === "cs" ? "Nastavení" : "Settings" },
+          { section: "Live TV" as Section, label: "TV", type: undefined as MediaCatalogueType | undefined },
+          { section: "My library" as Section, label: locale === "cs" ? "Knihovna" : "Library", type: undefined as MediaCatalogueType | undefined },
+          { section: "Settings" as Section, label: locale === "cs" ? "Nastavení" : "Settings", type: undefined as MediaCatalogueType | undefined },
         ].map((item) => (
             <button
-              className={(section === item.section || (item.section === "Discover" && section === "Discover" && item.type === catalogueType) || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "nav-pill nav-pill-active" : "nav-pill"}
+              className={(item.type ? section === "Discover" && item.type === catalogueType : section === item.section || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "nav-pill nav-pill-active" : "nav-pill"}
               key={item.label}
               onClick={() => { if (item.type) setCatalogueType(item.type); setSection(item.section); }}
               type="button"
-              aria-current={(section === item.section || (item.section === "Discover" && section === "Discover" && item.type === catalogueType) || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "page" : undefined}
+              aria-current={(item.type ? section === "Discover" && item.type === catalogueType : section === item.section || (item.section === "Settings" && section === "Sources") || (item.section === "My library" && section === "Continue watching")) ? "page" : undefined}
             >
               <span className="nav-indicator" aria-hidden="true" />
               {item.label}
@@ -898,7 +898,7 @@ export default function WorkspaceClient({
                   <button
                     className="destination-row"
                     key={area.name}
-                    onClick={() => setSection(area.name === "Live TV" ? "Live TV" : "Discover")}
+                    onClick={() => { if (area.name === "Live TV") setSection("Live TV"); else { setCatalogueType(area.name === "Movies" ? "movie" : "series"); setSection("Discover"); } }}
                     type="button"
                   >
                     <span className="destination-index">{String(index + 1).padStart(2, "0")}</span>
@@ -1268,7 +1268,12 @@ export default function WorkspaceClient({
                 <p className="eyebrow">{t("sources.privateConnections")}</p>
                 <h2>{t("sources.yourSources")}</h2>
               </div>
-              <span className="muted-count">{t("sources.saved").replace("{count}", String(sources.length))}</span>
+              <div className="library-heading-actions">
+                <button className="pill-button pill-button-quiet source-action" type="button" onClick={() => setSection("Settings")}>
+                  {locale === "cs" ? "Zpět do nastavení" : "Back to settings"}
+                </button>
+                <span className="muted-count">{t("sources.saved").replace("{count}", String(sources.length))}</span>
+              </div>
             </div>
 
             <p className="source-description">
